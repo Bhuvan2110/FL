@@ -1,0 +1,13 @@
+version: '3.8'
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      - DATABASE_URL=postgresql://user:pass@db-primary:5432/flplatform
+      - AWS_REGION=us-east-1
+  db-primary:
+    image: postgres:15
+    environment: {POSTGRES_USER: user, POSTGRES_PASSWORD: pass, POSTGRES_DB: flplatform}
+  redis:
+    image: redis:alpine

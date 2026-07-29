@@ -1,0 +1,5 @@
+global:
+  region: eu-west-1
+  compliance: [SOC2, GDPR]
+database:
+  endpoint: "fl-gdpr-db.cluster-xyz.eu-west-1.rds.amazonaws.com"
