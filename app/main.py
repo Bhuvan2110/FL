@@ -6,9 +6,15 @@ from app.security.zero_trust import ZeroTrustEngine, TrustLevel
 from app.security.audit import ForensicLogger
 from app.infrastructure.global_dr import global_data_residency_middleware
 
+from app.database import init_db, get_db_status
+
 app = FastAPI(title="FL Platform - Enterprise", version="2.0")
 zero_trust = ZeroTrustEngine()
 forensic_logger = ForensicLogger()
+
+@app.on_event("startup")
+async def startup_event():
+    await init_db()
 
 app.middleware("http")(global_data_residency_middleware)
 
@@ -29,7 +35,15 @@ async def security_middleware(request: Request, call_next):
 
 @app.get("/")
 async def root():
-    return {"status": "online", "message": "Federated Learning Platform - Enterprise Edition v2.0"}
+    return {
+        "status": "online",
+        "message": "Federated Learning Platform - Enterprise Edition v2.0",
+        "supabase": await get_db_status()
+    }
+
+@app.get("/db-status")
+async def db_status():
+    return await get_db_status()
 
 @app.get("/metrics")
 async def metrics():
